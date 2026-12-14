@@ -38,16 +38,28 @@ Use when you need to move from "what exists" to "what should I do" in one flow:
 
 ### Stage 2: Reasoning
 
+**Pre-requisite — Load Project Context:**
+Before starting the dialogue, read relevant project documentation to ground the reasoning in existing design decisions:
+- Check for DESIGN.md, architecture docs, or ADRs mentioned in the issue/ticket
+- Read wireframes, color palettes, or interface specs that constrain the solution
+- Identify what's already specified vs. what needs decision-making
+
+This ensures questions reference actual project constraints, not generic best practices.
+
 **Invocation:** Loads `teach-me` skill with research report as context
 
-**Scope:** Interactive Socratic dialogue grounded in research findings
+**Scope:** Interactive Socratic dialogue grounded in research findings AND project context
 - Discovery interview calibrates learner's current understanding
-- Questions reference specific research findings (not generic explanations)
+- Questions reference specific research findings AND existing design decisions
 - Focus on design implications, not re-teaching the facts
+- Present findings one at a time, reasoned against project constraints
 
 **Input contract:** Research report must exist and be cited during dialogue. Tutor prompts include:
 - "The research found X — how does that change your approach to Y?"
 - "Given the three patterns documented, which aligns with your constraints?"
+- "DESIGN.md specifies Z — does finding X support or contradict that?"
+
+**Pacing rule:** Present ONE research finding at a time. Reason through it against project context before moving to the next. Do not dump multiple findings simultaneously.
 
 **Output:** The primary output is reasoned understanding of trade-offs and design decisions through interactive dialogue. 
 
@@ -77,10 +89,13 @@ This skill is pure orchestration — it contains no research or teaching logic i
 1. Dispatch research via `task` tool (`agent_type: "research"`)
 2. Wait for completion notification
 3. Read research report from session state
-4. Load `teach-me` skill with report path as context
-5. **Complete full teach-me reasoning cycle** (discovery → teach → check → practice → reflect)
-6. ONLY after reasoning completes, evaluate whether documentation updates are needed
-7. If updates are warranted and learner confirms, invoke appropriate update skill (e.g., `/update-doc`, `/update-design-doc`)
+4. **Load project context** — read DESIGN.md, wireframes, color palettes, ADRs, or other docs referenced in the issue/ticket
+5. Load `teach-me` skill with report path as context
+6. Begin discovery interview, grounding questions in BOTH research findings AND project constraints
+7. Present ONE finding at a time, reason through it against project context before moving to next
+8. **Complete full teach-me reasoning cycle** (discovery → teach → check → practice → reflect)
+9. ONLY after reasoning completes, evaluate whether documentation updates are needed
+10. If updates are warranted and learner confirms, invoke appropriate update skill (e.g., `/update-doc`, `/update-design-doc`)
 
 For underlying capabilities, see bundled `research/SKILL.md` and `teach-me/SKILL.md`.
 
@@ -93,6 +108,16 @@ For underlying capabilities, see bundled `research/SKILL.md` and `teach-me/SKILL
 ❌ **Treating documentation updates as the primary goal**
 - The deliverable is understanding, not updated files
 - Documentation updates may or may not follow; they're a separate concern
+
+❌ **Skipping project context loading**
+- DESIGN.md, wireframes, color palettes, and ADRs constrain valid solutions
+- Questions must reference actual project constraints, not generic best practices
+- Read relevant docs before starting the reasoning dialogue
+
+❌ **Bombarding with multiple findings at once**
+- Present ONE research finding at a time
+- Reason through it against project context before moving to the next
+- Cognitive load matters — don't dump the entire report in one turn
 
 ❌ **Assuming the learner knows enough to skip discovery**
 - Probe for gaps in prerequisite knowledge
