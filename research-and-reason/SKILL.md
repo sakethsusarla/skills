@@ -49,12 +49,15 @@ Use when you need to move from "what exists" to "what should I do" in one flow:
 - "The research found X — how does that change your approach to Y?"
 - "Given the three patterns documented, which aligns with your constraints?"
 
-**Output:** The primary output is reasoned understanding of trade-offs and design decisions through interactive dialogue. Project file updates (e.g., `docs/DESIGN.md`) are **optional** — they occur only when the reasoning process reveals:
-- Gaps in existing design documentation
-- Contradictions between research findings and current design
-- New architectural decisions that need explicit documentation
+**Output:** The primary output is reasoned understanding of trade-offs and design decisions through interactive dialogue. 
 
-Do NOT automatically update project files; use the teach-me dialogue to determine whether updates are warranted based on what we discover together.
+**CRITICAL CONSTRAINT — Complete Reasoning Before Any Documentation Updates:**
+- Stage 2 MUST complete a full Socratic dialogue cycle (discovery interview → teach → check → practice → reflect) BEFORE considering any project file updates
+- Project file updates (e.g., `docs/DESIGN.md`) are forbidden during Stage 2 unless:
+  1. The learner has demonstrated understanding through successful practice/retrieval checks
+  2. The reasoning dialogue has revealed specific gaps or contradictions in existing documentation
+  3. The learner explicitly requests documentation updates after completing the reasoning cycle
+- If documentation updates seem warranted, offer them as a separate follow-up action AFTER the reasoning dialogue completes
 
 ## Critical Teaching Principle
 
@@ -69,12 +72,32 @@ The discovery interview must probe for gaps in prerequisite knowledge, not just 
 
 ## Implementation
 
-This skill is pure orchestration — it contains no research or teaching logic itself. It:
+This skill is pure orchestration — it contains no research or teaching logic itself. It follows this strict sequence:
 
-1. Dispatches research via `task` tool (`agent_type: "research"`)
-2. Waits for completion notification
-3. Reads research report from session state
-4. Invokes `teach-me` skill with report path as context
-5. Monitors for design documentation updates
+1. Dispatch research via `task` tool (`agent_type: "research"`)
+2. Wait for completion notification
+3. Read research report from session state
+4. Load `teach-me` skill with report path as context
+5. **Complete full teach-me reasoning cycle** (discovery → teach → check → practice → reflect)
+6. ONLY after reasoning completes, evaluate whether documentation updates are needed
+7. If updates are warranted and learner confirms, invoke appropriate update skill (e.g., `/update-doc`, `/update-design-doc`)
 
 For underlying capabilities, see bundled `research/SKILL.md` and `teach-me/SKILL.md`.
+
+## Anti-Patterns Specific to This Skill
+
+❌ **Jumping from research directly to documentation updates**
+- The reasoning dialogue is where trade-offs are understood and decisions emerge
+- Skipping Stage 2's Socratic dialogue means the learner hasn't done the cognitive work
+
+❌ **Treating documentation updates as the primary goal**
+- The deliverable is understanding, not updated files
+- Documentation updates may or may not follow; they're a separate concern
+
+❌ **Assuming the learner knows enough to skip discovery**
+- Probe for gaps in prerequisite knowledge
+- "I've used QR codes before" doesn't mean "I understand Angular signal reactivity patterns"
+
+❌ **Confusing fluency with mastery during reasoning**
+- Repeating research findings ≠ understanding design implications
+- Push for application: "Given these three libraries, which would you choose for our specific constraints and why?"
